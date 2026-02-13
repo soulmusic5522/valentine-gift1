@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A Valentine Moment</title>
+  <style>
+ :root {
+      --pink: #ff69b4;
+      --light-pink: #ffe4f0;
+      --deep-pink: #db2777;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Dancing Script', cursive;
+      background: linear-gradient(135deg, #ffe4f0, #ffb6c1);
+      color: var(--deep-pink);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Global Petals */
+    .petals-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      overflow: hidden; z-index: 1; pointer-events: none;
+    }
+    .petal {
+      position: absolute; font-size: 22px; opacity: 0.85;
+      animation: fall linear infinite; z-index: 1;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(1080deg); } }
+
+    #loadingScreen, #envelopeScreen, .letterScreen, #cardsScreen, #finalScreen {
+      position: relative; z-index: 2;
+    }
+
+    /* Loading Screen */
+    #loadingScreen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #ffe4f0, #ffb6c1);
+    }
+    #character { font-size: 90px; animation: run 2.5s linear infinite alternate; margin-bottom: 25px; }
+    @keyframes run { 0% { transform: translateX(-40px) scale(1); } 100% { transform: translateX(40px) scale(1.15); } }
+    h1 { font-size: 45px; margin-bottom: 15px; }
+    .subtitle { font-size: 24px; margin-bottom: 35px; }
+    .loading-bar { width: 300px; height: 10px; background: #fff; border-radius: 12px; overflow: hidden; }
+    .progress { height: 100%; width: 0%; background: var(--pink); transition: width 7s linear; }
+    .dots { font-size: 35px; margin-top: 15px; animation: dots 1.8s infinite; }
+
+    /* Envelope */
+    #envelopeScreen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+    .envelope { width: 340px; height: 240px; background: #ff8fab; position: relative; cursor: pointer; border-radius: 12px; box-shadow: 0 12px 35px rgba(0,0,0,0.25); }
+    .envelope::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-style: solid; border-width: 120px 170px 120px 170px; border-color: #ff1493 transparent transparent transparent; transition: all 1s; }
+    .envelope.open::before { border-color: transparent transparent #ff1493 transparent; transform: rotateX(180deg); }
+    .heart { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 70px; }
+    .click-text { margin-top: 45px; font-size: 26px; }
+
+    /* Letter Screens */
+    .letterScreen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
+    .letter-paper {
+      width: 92%; max-width: 480px; max-height: 80vh; overflow-y: auto;
+      background: white; padding: 55px 40px; border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25); transform: scale(0.5) rotate(-6deg); opacity: 0;
+      transition: all 1.5s ease;
+    }
+    .letter-paper.visible { transform: scale(1) rotate(0deg); opacity: 1; }
+    .letter-paper h2 { color: var(--pink); margin-bottom: 30px; font-size: 42px; text-align: center; }
+    .letter-text { font-size: 22px; line-height: 1.9; text-align: left; color: #222; }
+    .letter-text p { margin-bottom: 25px; }
+    .nav-btn {
+      margin-top: 40px; padding: 15px 45px; background: var(--pink); color: white;
+      border: none; border-radius: 50px; font-size: 22px; cursor: pointer;
+    }
+
+    /* ===== 6 CARDS SCREEN (One by One + Mobile Perfect) ===== */
+#cardsScreen { 
+      display: none; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: center; 
+      height: 100vh; 
+      padding: 20px;
+      text-align: center;
+    }
+    .slideshow-container {
+      position: relative;
+      width: 90%;
+      max-width: 500px;
+      height: 70vh;
+      max-height: 600px;
+    }
+    .slide {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide.active {
+      opacity: 1;
+      z-index: 2;
+    }
+    .slide img {
+      width: 100%;
+      height: 80%;
+      object-fit: contain;          /* poori image dikhegi, crop nahi */
+      border-radius: 12px;
+      border: 2px solid #ffe4f0;
+    }
+    .slide-caption {
+      margin-top: 15px;
+      font-size: 28px;
+      color: var(--deep-pink);
+      font-weight: bold;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+      .slideshow-container {
+        max-width: 380px;
+        height: 65vh;
+      }
+      .slide img {
+        height: 75%;
+      }
+      .slide-caption {
+        font-size: 24px;
+      }
+      h2 { font-size: 32px; margin-bottom: 20px; }
+      .nav-btn { font-size: 20px; padding: 14px 40px; }
+    }
+
+    /* Final Screen */
+    #finalScreen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; text-align: center; }
+    .final-card {
+      width: 92%; max-width: 420px; background: white; border-radius: 20px; padding: 40px 25px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .final-heart { font-size: 80px; margin-bottom: 15px; }
+    .final-title { font-size: 32px; color: var(--pink); margin-bottom: 10px; }
+    .final-subtitle { font-size: 20px; margin-bottom: 20px; }
+    .hearts { color: var(--pink); font-size: 28px; margin: 15px 0; }
+    .final-date { font-size: 18px; margin: 20px 0; }
+    .see-again-btn { padding: 15px 50px; background: var(--pink); color: white; border: none; border-radius: 50px; font-size: 22px; cursor: pointer; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Global Petals -->
+  <div class="petals-container" id="globalPetals"></div>
+
+  <!-- Loading -->
+  <div id="loadingScreen">
+    <div id="character">💗</div>
+    <h1>A Valentine Moment</h1>
+    <p class="subtitle">is being prepared for you...</p>
+    <div class="loading-bar"><div class="progress" id="progress"></div></div>
+    <div class="dots">...</div>
+  </div>
+
+  <!-- Envelope -->
+  <div id="envelopeScreen">
+    <div class="envelope" id="envelope">
+      <div class="heart">💌</div>
+    </div>
+    <p class="click-text">Click to open ❤️</p>
+  </div>
+
+  <!-- Letter 1 -->
+  <div id="letter1Screen" class="letterScreen">
+    <div class="letter-paper" id="letter1Paper">
+      <h2>My Dearest Sain 💕</h2>
+      <div class="letter-text">
+        <p>You are the only person I ever want to call my Valentine 🤌🏻🫂🥹💋My life would be empty without you and I always want you to be near me 🫂I'm the luckiest girl in the world to have you because you are the most awesome man in the world🌍🫠💋You have given me a space where I can be myself and find bliss Experiencing the love you share with me reaffirms the truth that true love exists 💝I appreciate how you treat me like a 👑 Happy Valentine's Day my 💕 you're the bestest sain 🤌🏻🥹</p>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="showScreen('letter2')">Next Letter 💌</button>
+  </div>
+
+  <!-- Letter 2 -->
+  <div id="letter2Screen" class="letterScreen">
+    <div class="letter-paper" id="letter2Paper">
+      <h2>More from my heart... 💖</h2>
+      <div class="letter-text">
+        <p>On this Valentine’s Day I just want you to know how truly special you are to me 🫂💋Your presence brings comfort, your words bring peace, and your support means more than you realize You have a way of making ordinary moments feel meaningful and that’s something rare👀💖 I’m grateful for your kindness, your sincerity, and the way you always try to understand me 🫂💋🫶🏻Today is just a small reminder that you are appreciated, valued, and wished all the happiness in the world 🌍🫀✨</p>
+        <p>When I tell you I Love You I don’t say it out of habit🤭🤌🏻I say it to remind you that you are the best thing that has ever happened to me 🫠😭💖No matter where you are a part of me will always be with you❤️🤌🏻🫂💋🥹</p>
+        <p>Today I just want to promise you that my love for you is full of care, respect, and sincerity🫶🏻🫀I promise to stand by your side in happiness and in challenges, to support your dreams, to listen to you, and to always try my best to make you smile🥹💋Your peace matters to me your happiness matters to me and your presence in my life is a beautiful blessing🤌🏻🫶🏻❤️I promise to stay loyal 💞to stay honest, and to always choose us with a pure 🫀No matter what life brings, I will hold your hand with love and remain with you today and always🤌🏻🫂i want you to know that I am always with you🫂 not just in happy moments but in every phase of your life 🫠💖In your good days and your hard days in every struggle, every stress,and every little worry, I promise I will stand beside you 💗 🤌🏼 🫂 I may not always have the perfect solution😔 but I will always have a heart that listens, understands, and cares for you deeply🫠🫶🏻💋🫀 Your battles are my battles, your dreams are my dreams, and your peace is my priority I promise to support you, encourage you, and never let you feel alone in any situation 🫂💋No matter what life brings, I will choose you again and again, and stay with you through every chapter of our journey together🫠🫶🏻🫀🫂💋 Happy Valentines day sain 🫶🏻🫠💖</p>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="showScreen('cards')">Our Sweet Memories 💕</button>
+  </div>
+
+<!-- 6 Image Cards -->
+<!-- Slideshow Cards Screen -->
+  <div id="cardsScreen" class="letterScreen">
+    <h2 style="margin-bottom: 30px; z-index: 3;">Our Beautiful Moments 💖</h2>
+    <div class="slideshow-container">
+      <div class="slide">
+        <img src="image.png" alt="Memory 1">
+        <div class="slide-caption">❤️</div>
+      </div>
+      <div class="slide">
+        <img src="image copy.png" alt="Memory 2">
+        <div class="slide-caption">🥰</div>
+      </div>
+      <div class="slide">
+        <img src="image copy 5.png" alt="Memory 3">
+        <div class="slide-caption">🌸</div>
+      </div>
+      <div class="slide">
+        <img src="image copy 4.png" alt="Memory 4">
+        <div class="slide-caption">💋</div>
+      </div>
+      <div class="slide">
+        <img src="image copy 3.png" alt="Memory 5">
+        <div class="slide-caption">🫂</div>
+      </div>
+      <div class="slide">
+        <img src="image copy 2.png" alt="Memory 6">
+        <div class="slide-caption">🤌🏻</div>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="showScreen('final')" style="margin-top: 40px; z-index: 3;">One Last Thought 💌</button>
+  </div>
+
+  <!-- Final Thought Screen -->
+  <div id="finalScreen" class="letterScreen">
+    <div class="final-card">
+      <div class="final-heart">💞</div>
+      <div class="final-title">One Last Valentine Thought</div>
+      <div class="final-subtitle">Sent With Care</div>
+      <div class="final-subtitle">Just For You</div>
+      <div class="hearts">❤️❤️❤️❤️❤️❤️</div>
+      <div class="final-date">A<br>Sunday, February 2026</div>
+      <button class="see-again-btn" onclick="alert('❤️ I love you endlessly my sain... Happy Valentine’s Day!')">See Again 💕</button>
+    </div>
+  </div>
+
+  <script>
+  // Petals (same as before)
+    function createPetals() {
+      const container = document.getElementById('globalPetals');
+      for (let i = 0; i < 100; i++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        petal.textContent = ['🌸','🌷','💗','🥀','🌺','🌹'][Math.floor(Math.random()*6)];
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = (Math.random() * 12 + 9) + 's';
+        petal.style.animationDelay = Math.random() * 8 + 's';
+        petal.style.fontSize = (Math.random() * 24 + 16) + 'px';
+        container.appendChild(petal);
+      }
+    }
+
+    // Loading (same)
+    window.onload = () => {
+      createPetals();
+      const progress = document.getElementById('progress');
+      progress.style.width = '100%';
+      setTimeout(() => {
+        document.getElementById('loadingScreen').style.display = 'none';
+        document.getElementById('envelopeScreen').style.display = 'flex';
+      }, 7200);
+    };
+
+    // Envelope (same)
+    document.getElementById('envelope').addEventListener('click', () => {
+      document.getElementById('envelope').classList.add('open');
+      setTimeout(() => {
+        document.getElementById('envelopeScreen').style.display = 'none';
+        showScreen('letter1');
+      }, 1400);
+    });
+
+    // Show Screen
+    function showScreen(screen) {
+      document.querySelectorAll('#loadingScreen, #envelopeScreen, .letterScreen, #cardsScreen, #finalScreen').forEach(s => s.style.display = 'none');
+      document.getElementById(screen + 'Screen').style.display = 'flex';
+      
+      if (screen === 'letter1' || screen === 'letter2') {
+        const paper = document.getElementById(screen + 'Paper');
+        paper.classList.remove('visible');
+        setTimeout(() => paper.classList.add('visible'), 50);
+      }
+
+      // Automatic slideshow start when cards screen shows
+      if (screen === 'cards') {
+        startSlideshow();
+      }
+    }
+
+    // Slideshow Logic
+    let currentSlide = 0;
+    let slideshowInterval;
+
+    function startSlideshow() {
+      const slides = document.querySelectorAll('#cardsScreen .slide');
+      
+      // Clear previous interval if any
+      if (slideshowInterval) clearInterval(slideshowInterval);
+
+      // Show first immediately
+      slides.forEach(s => s.classList.remove('active'));
+      slides[currentSlide].classList.add('active');
+
+      // Auto change every 6 seconds
+      slideshowInterval = setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 2000);
+    }
+    
+  </script>
+</body>
+</html>
